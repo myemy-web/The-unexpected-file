@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملف خارج الأرشيف</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Cairo:wght@400;500;700;800&display=swap');
+
+*{box-sizing:border-box}
+:root{--blue:#54caff;--navy:#061323;--panel:#0a1d32;--muted:#829bb2}
+body{
+ margin:0;min-height:100vh;background:
+ radial-gradient(ellipse at 50% 0%,#123252 0%,#07182b 48%,#030b15 100%);
+ color:#e8f6ff;font-family:'Cairo',sans-serif;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;
+ background-image:linear-gradient(#58b9ee22 1px,transparent 1px),
+ linear-gradient(90deg,#58b9ee22 1px,transparent 1px);
+ background-size:35px 35px;z-index:0;
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.shell{width:min(760px,92%);margin:30px auto;position:relative;z-index:1}
+.topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #25425d;padding:12px 4px;color:#83a9c8;font:11px 'Share Tech Mono',monospace;letter-spacing:1px}
+.status{color:#63e6b4}
+.brand{text-align:center;padding:38px 10px 24px}
+.seal{width:74px;height:74px;border:1px solid var(--blue);border-radius:50%;display:grid;place-items:center;margin:0 auto 20px;color:var(--blue);font-size:30px;box-shadow:0 0 25px #36baff22}
+h1{font-size:clamp(26px,6vw,39px);margin:0 0 8px;letter-spacing:1px}
+.subtitle{font:11px 'Share Tech Mono',monospace;color:#76bce6;letter-spacing:3px}
+.panel{background:linear-gradient(145deg,#0d233b,#071526);border:1px solid #244764;border-radius:5px;padding:25px;box-shadow:0 15px 50px #0007;position:relative}
+.panel:before{content:"";position:absolute;top:-1px;right:20px;width:80px;height:2px;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+.meta{display:flex;justify-content:space-between;gap:10px;color:#7797b3;font:10px 'Share Tech Mono',monospace;border-bottom:1px solid #1c3852;padding-bottom:14px;margin-bottom:22px}
+.screen{display:none}.screen.active{display:block}
+h2{font-size:20px;margin:0 0 10px}
+p{color:#a9bfd2;line-height:1.9;font-size:14px}
+.small{font:10px 'Share Tech Mono',monospace;color:#5fbce9;letter-spacing:2px}
+.btn{border:1px solid #48bdf3;background:#0c3453;color:#eaf8ff;padding:12px 22px;border-radius:3px;font-weight:700;transition:.2s}
+.btn:hover{background:#145078;box-shadow:0 0 18px #35baff44}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.primary{width:100%;margin-top:20px}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}
+.option{padding:17px;border:1px solid #294c69;background:#0a1b2e;color:#dff5ff;border-radius:3px;font-weight:700}
+.option:hover{border-color:var(--blue);background:#10304a}
+input{width:100%;background:#061321;border:1px solid #31536f;color:#fff;padding:14px;text-align:center;font:17px 'Share Tech Mono',monospace;outline:none;margin-top:15px}
+input:focus{border-color:var(--blue);box-shadow:0 0 12px #45bdf533}
+.feedback{min-height:28px;color:#ff8c8c;font-size:12px;margin-top:10px}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0}
+.letter{background:#102c47;border:1px solid #3c7197;color:#e8f8ff;padding:10px 13px;font:18px 'Share Tech Mono',monospace;border-radius:3px}
+.letter:disabled{opacity:.25}
+.slots{display:flex;direction:ltr;justify-content:center;gap:5px;margin:18px 0;flex-wrap:wrap}
+.slot{width:34px;height:39px;border-bottom:2px solid var(--blue);display:grid;place-items:center;font:18px 'Share Tech Mono',monospace;color:white}
+.radar{width:190px;height:190px;border:1px solid #2874a0;border-radius:50%;margin:22px auto;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);padding:10px;gap:5px;position:relative;box-shadow:0 0 30px #168ac422}
+.radar:before,.radar:after{content:"";position:absolute;background:#2874a066}
+.radar:before{width:1px;height:100%;left:50%;top:0}
+.radar:after{height:1px;width:100%;top:50%;left:0}
+.cell{z-index:1;border:1px solid #285577;background:#0b2942;color:#80cfff;font-size:12px}
+.cell:hover{background:#14527a}
+.cell.hit{background:#57d9b1;color:#05241c;box-shadow:0 0 15px #57d9b1}
+.final-title{text-align:center;color:var(--blue);font:18px 'Share Tech Mono',monospace;letter-spacing:2px;margin:20px 0}
+.final-copy{text-align:center;font-size:15px;line-height:2.2}
+.final-copy strong{color:#fff}
+.footer{text-align:center;color:#496984;font:9px 'Share Tech Mono',monospace;letter-spacing:2px;margin:22px 0 35px}
+
+/* incoming notification */
+.notification{
+ display:none;position:fixed;z-index:50;top:18px;left:50%;
+ transform:translateX(-50%);width:min(420px,92%);
+ padding:16px;background:rgba(5,19,35,.97);
+ border:1px solid #55caff;border-radius:8px;
+ box-shadow:0 0 30px #168bd877;align-items:center;gap:13px;
+ cursor:pointer;animation:notifyIn .65s ease both,notifyGlow 1.4s infinite alternate;
+}
+.notification.show{display:flex}
+.notif-icon{font-size:29px;color:#61d0ff}
+.notif-text{display:flex;flex-direction:column;gap:4px;flex:1}
+.notif-text small{font:9px 'Share Tech Mono',monospace;color:#58c9ff;letter-spacing:1.5px}
+.notif-text strong{font-size:13px;color:#f1faff}
+.notif-text span{font-size:10px;color:#8ca9c1}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:#5ce0ff;box-shadow:0 0 10px #5ce0ff}
+@keyframes notifyIn{from{opacity:0;top:-100px}to{opacity:1;top:18px}}
+@keyframes notifyGlow{from{box-shadow:0 0 12px #168bd833}to{box-shadow:0 0 30px #168bd899}}
+
+/* private message */
+.secret{
+ display:none;position:fixed;inset:0;z-index:100;background:#02060c;
+ color:#eaf6ff;align-items:center;justify-content:center;
+ flex-direction:column;padding:25px;text-align:center;
+}
+.secret.active{display:flex;animation:fadeBlack .8s ease}
+.secret-label{font:10px 'Share Tech Mono',monospace;color:#55bfe9;letter-spacing:3px;margin-bottom:30px}
+.secret-message{max-width:570px;font-size:clamp(17px,4vw,22px);line-height:2.3;color:#e9f5ff;min-height:150px}
+.signature{font-family:cursive;font-size:43px;color:#75d5ff;margin-top:35px;opacity:0;transition:1s;position:relative;direction:ltr}
+.signature:after{content:"";position:absolute;width:100%;height:2px;background:#75d5ff;bottom:-5px;left:0;transform:rotate(-5deg);border-radius:50%}
+.signature.visible{opacity:1}
+.secret-end{font:9px 'Share Tech Mono',monospace;color:#49677e;letter-spacing:3px;margin-top:55px}
+@keyframes fadeBlack{from{opacity:0}to{opacity:1}}
+@media(max-width:480px){.panel{padding:19px}.meta{font-size:9px}.options{gap:8px}.option{padding:14px 8px}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+ <div class="topbar">
+  <span>AGENCY TERMINAL // 07</span>
+  <span class="status">● SYSTEM ONLINE</span>
+ </div>
+
+ <header class="brand">
+  <div class="seal">⌑</div>
+  <h1>ملف خارج الأرشيف</h1>
+  <div class="subtitle">CLASSIFIED PERSONAL FILE</div>
+ </header>
+
+ <main class="panel">
+  <div class="meta">
+   <span>FILE: F-2711</span>
+   <span>ACCESS: RESTRICTED</span>
+   <span>2026</span>
+  </div>
+
+  <section class="screen active" id="intro">
+   <div class="small">UNKNOWN TRANSMISSION // 001</div>
+   <h2 style="margin-top:18px">مرحبًا أيها العميل.</h2>
+   <p>تم العثور على ملف غير مصنف في أرشيف الوكالة. يتطلب فتحه اجتياز أربع مهام للتحقق من هوية المستلم.</p>
+   <p>هل أنت مستعد لبدء إجراءات التحقق؟</p>
+   <button class="btn primary" onclick="startGame()">بدء إجراءات التحقق ←</button>
+  </section>
+
+  <section class="screen" id="game">
+   <div class="meta"><span id="missionNo">MISSION 01 / 04</span><span>VERIFICATION ACTIVE</span></div>
+   <div id="task"></div>
+   <div class="feedback" id="feedback"></div>
+  </section>
+
+  <section class="screen" id="final">
+   <div class="small">ACCESS GRANTED // FILE UNLOCKED</div>
+   <div class="final-title">HAPPY BIRTHDAY</div>
+   <div class="final-copy">
+    <strong>Happy Birthday, Faisal.</strong><br>
+    كل عام وأنت بخير يا فيصل،<br>
+    أتمنى لك سنة مليئة بالأيام الجميلة،<br>
+    والفرص اللي تستحقها،<br>
+    والأشياء اللي تفرح قلبك فعلًا.<br><br>
+    أتمنى أن تحمل لك السنة الجديدة<br>
+    لحظات أجمل من اللي تتوقعها،<br>
+    وأن تبقى بخير وسعادة دائمًا.<br><br>
+    <span class="small">THIS FILE WAS CREATED FOR YOU.</span>
+   </div>
+   <p style="text-align:center;color:#5bbfe9;font-size:12px">هناك إرسال أخير بانتظارك...</p>
+  </section>
+ </main>
+ <div class="footer">END OF TRANSMISSION // ARCHIVE 07</div>
+</div>
+
+<!-- إشعار الرسالة الخاصة -->
+<div class="notification" id="notification" onclick="openSecret()">
+ <div class="notif-icon">✉</div>
+ <div class="notif-text">
+  <small>UNKNOWN TRANSMISSION</small>
+  <strong>لديك رسالة خاصة غير مقروءة</strong>
+  <span>اضغط لفتح الرسالة المشفّرة</span>
+ </div>
+ <div class="notif-dot"></div>
+</div>
+
+<!-- شاشة الرسالة الخاصة -->
+<div class="secret" id="secret">
+ <div class="secret-label">PRIVATE TRANSMISSION // ELLA</div>
+ <div class="secret-message" id="secretMessage"></div>
+ <div class="signature" id="signature">Ella</div>
+ <div class="secret-end">END OF PRIVATE MESSAGE</div>
+</div>
+
+<script>
+let mission=1;
+const secretText="قد تكون مجرد رسالة صغيرة، لكنها تحمل أمنية صادقة: أتمنى لك أيامًا تليق بقلبك، وضحكات ما تنتهي، وذكريات حلوة تبقى معك طويلًا. تستاهل كل خير يا فيصل.";
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+function startGame(){
+ mission=1;
+ show('game');
+ renderMission();
+}
+function renderMission(){
+ document.getElementById('missionNo').textContent=`MISSION 0${mission} / 04`;
+ const task=document.getElementById('task');
+ document.getElementById('feedback').textContent='';
+
+ if(mission===1){
+  task.innerHTML=`
+   <div class="small">MISSION 01 // COLOR IDENTIFICATION</div>
+   <h2>ما اللون المفضل للمستلم؟</h2>
+   <p>اختر اللون الذي تعتقد أنه يطابق بيانات الملف.</p>
+   <div class="options">
+    <button class="option" onclick="answerColor(this,false)">أزرق سماوي</button>
+    <button class="option" onclick="answerColor(this,true)">كحلي</button>
+    <button class="option" onclick="answerColor(this,false)">أخضر</button>
+    <button class="option" onclick="answerColor(this,false)">أسود</button>
+   </div>`;
+ }
+ if(mission===2){
+  task.innerHTML=`
+   <div class="small">MISSION 02 // BEVERAGE RECORD</div>
+   <h2>اكتشف المشروب المفضل.</h2>
+   <p>أدخل الإجابة باللغة الإنجليزية.</p>
+   <input id="coffeeInput" placeholder="TYPE YOUR ANSWER" autocomplete="off">
+   <button class="btn primary" onclick="checkCoffee()">تحقق من الإجابة</button>`;
+ }
+ if(mission===3){
+  task.innerHTML=`
+   <div class="small">MISSION 03 // DECRYPTION</div>
+   <h2>فك تشفير الكلمة.</h2>
+   <p>رتّب الحروف لتكوين كلمة مناسبة لهذه المناسبة.</p>
+   <div class="slots" id="slots"></div>
+   <div class="letters" id="letters"></div>
+   <button class="btn" onclick="resetLetters()">إعادة المحاولة</button>
+   <button class="btn" onclick="checkWord()">تحقق</button>`;
+  buildLetters();
+ }
+ if(mission===4){
+  task.innerHTML=`
+   <div class="small">MISSION 04 // RADAR SEARCH</div>
+   <h2>حدد موقع الإشارة.</h2>
+   <p>الإشارة مخفية في الصف الثالث. اختر الخانة الصحيحة.</p>
+   <div class="radar" id="radar"></div>`;
+  buildRadar();
+ }
+}
+function wrong(msg='إجابة غير صحيحة. حاول مرة أخرى.'){
+ document.getElementById('feedback').textContent=msg;
+}
+function answerColor(btn,correct){
+ if(correct)completeMission();
+ else wrong();
+}
+function checkCoffee(){
+ const val=document.getElementById('coffeeInput').value.trim().toLowerCase();
+ if(val==='coffee')completeMission();
+ else wrong('ليست هذه الإجابة. حاول مجددًا.');
+}
+let chosen=[],letters=['D','Y','A','R','B','T','H','I'];
+function buildLetters(){
+ chosen=[];
+ drawSlots();
+ const box=document.getElementById('letters');
+ box.innerHTML='';
+ letters.forEach((l,i)=>{
+  const b=document.createElement('button');
+  b.className='letter';b.textContent=l;
+  b.onclick=()=>{
+   if(b.disabled)return;
+   chosen.push({l,i});b.disabled=true;drawSlots();
+  };
+  box.appendChild(b);
+ });
+}
+function drawSlots(){
+ const box=document.getElementById('slots');
+ if(!box)return;
+ box.innerHTML='';
+ for(let i=0;i<8;i++){
+  const s=document.createElement('div');
+  s.className='slot';s.textContent=chosen[i]?.l||'';
+  box.appendChild(s);
+ }
+}
+function resetLetters(){buildLetters()}
+function checkWord(){
+ if(chosen.length!==8){wrong('أكمل ترتيب جميع الحروف أولًا.');return}
+ if(chosen.map(x=>x.l).join('')==='BIRTHDAY')completeMission();
+ else wrong('الترتيب غير صحيح. أعد المحاولة.');
+}
+function buildRadar(){
+ const radar=document.getElementById('radar');
+ for(let i=0;i<16;i++){
+  const b=document.createElement('button');
+  b.className='cell';b.textContent='＋';
+  b.onclick=()=>{
+   if(i===10){
+    b.classList.add('hit');b.textContent='●';
+    completeMission();
+   }else{
+    b.textContent='×';wrong('إشارة خاطئة. تذكّر: الصف الثالث.');
+   }
+  };
+  radar.appendChild(b);
+ }
+}
+function completeMission(){
+ const feedback=document.getElementById('feedback');
+ feedback.style.color='#63e6b4';
+ feedback.textContent='تم التحقق بنجاح ✓';
+ setTimeout(()=>{
+  if(mission<4){
+   mission++;
+   renderMission();
+  }else{
+   show('final');
+   setTimeout(showNotification,1100);
+  }
+ },700);
+}
+function showNotification(){
+ const notification=document.getElementById('notification');
+ notification.classList.add('show');
+ playAlert();
+}
+function playAlert(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  const ctx=new AudioCtx();
+  [880,660].forEach((frequency,index)=>{
+   const osc=ctx.createOscillator();
+   const gain=ctx.createGain();
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.frequency.value=frequency;
+   const start=ctx.currentTime+index*.18;
+   gain.gain.setValueAtTime(.0001,start);
+   gain.gain.exponentialRampToValueAtTime(.12,start+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+.16);
+   osc.start(start);osc.stop(start+.17);
+  });
+ }catch(e){}
+}
+function openSecret(){
+ document.getElementById('notification').classList.remove('show');
+ document.getElementById('secret').classList.add('active');
+ const output=document.getElementById('secretMessage');
+ const signature=document.getElementById('signature');
+ output.textContent='';
+ signature.classList.remove('visible');
+ const words=secretText.split(' ');
+ let index=0;
+ function writeWord(){
+  if(index<words.length){
+   output.textContent+=(index===0?'':' ')+words[index];
+   index++;
+   setTimeout(writeWord,330);
+  }else{
+   setTimeout(()=>signature.classList.add('visible'),600);
+  }
+ }
+ setTimeout(writeWord,650);
+}
+</script>
+</body>
+</html>
